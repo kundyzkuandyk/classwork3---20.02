@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Job Card</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f7f6;
+        padding: 150px;
+        padding-top: 0;
+        padding-left: 250px;
+        padding-top: 100px;
+        cursor: pointer;
+      }
+      #container.active {
+        padding-top: 50px;
+      }
+
+      .card {
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 25px;
+        border-radius: 10px;
+        max-width: 1000px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px #5fa7a4;
+      }
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .logo {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .info h4 {
+        margin: 0;
+        color: #5fa7a4;
+        font-size: 14px;
+      }
+
+      .info h2 {
+        margin: 6px 0;
+        font-size: 18px;
+      }
+      .info h2:hover {
+        color: #5fa7a4;
+      }
+
+      .meta {
+        color: #888;
+        font-size: 13px;
+      }
+
+      .tags {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .tag {
+        background: #eef6f6;
+        color: #5fa7a4;
+        padding: 6px 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .btn {
+        display: none;
+      }
+      .divka {
+        background-color: #5fa7a4;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1520px;
+        z-index: -1;
+      }
+      .divka img {
+        width: 1520px;
+      }
+      #clicked.active {
+        margin-top: 30px;
+        padding: 20px 25px;
+        border-radius: 10px;
+        max-width: 1000px;
+        background-color: white;
+        height: 30px;
+        box-shadow: 0 5px 15px #5fa7a4;
+        display: flex;
+        gap: 20px;
+        position: relative;
+      }
+      .my-p {
+        background-color: #5fa7a56e;
+        width: 100px;
+        font-weight: 600;
+        color: #5fa7a4;
+        display: flex;
+        justify-content: space-between;
+        padding-left: 5px;
+        border-radius: 5px;
+        margin-top: -5px;
+      }
+      .my-p b {
+        color: white;
+        background-color: #5fa7a4;
+        border-radius: 0px 5px 5px 0px;
+        padding: 5px;
+      }
+      .my-p b:hover {
+        background-color: black;
+      }
+      #my-p.active {
+        display: none;
+      }
+      #clear .active {
+        display: none;
+      }
+      .clear {
+        position: absolute;
+        right: 20px;
+        top: 10px;
+        color: #5fa7a4;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="divka">
+      <img src="images/bg-header-desktop.svg" />
+    </div>
+    <div class="clicked" id="clicked">
+      <p class="clear active" id="clear">Clear all</p>
+    </div>
+    <button class="btn">Click Me!</button>
+    <div class="container" id="container"></div>
+  </body>
+  <script>
+    const btn = document.querySelector(".btn");
+    const container = document.querySelector(".container");
+    const URL = "./data.json";
+
+    async function addNewCard() {
+      const promise = await fetch(URL);
+      const data = await promise.json();
+      console.log(promise);
+      console.log(data);
+      for (let i = 0; i < data.length; i++) {
+        const box = document.createElement("div");
+        box.innerHTML = `
+    <div class="card">
+          <div class="left">
+            <img src="${data[i].logo}" class="logo" />
+
+            <div class="info">
+              <h4>${data[i].company}</h4>
+              <h2>${data[i].position}</h2>
+              <div class="meta">${data[i].postedAt}  · ${data[i].contract} · ${data[i].location}</div>
+            </div>
+          </div>
+
+          <div class="tags">
+            <div class="tag role" > ${data[i].role}</div>
+            <div class="tag" id='level'> ${data[i].level}</div>
+            <div class="tag" id='languages'> ${data[i].languages.join(", ")}</div>
+            <div class="tag" id='tools'>${data[i].tools.join(", ")}</div>
+          </div>
+        </div>
+            `;
+        container.appendChild(box);
+      }
+      const roles = document.querySelectorAll(".role");
+      for (let i = 0; i < roles.length; i++) {
+        roles[i].addEventListener("click", function () {
+          document.getElementById("container").classList.add("active");
+          document.getElementById("clicked").classList.add("active");
+          document.getElementById("clear").classList.remove("active");
+
+          const role = document.createElement("div");
+          role.innerHTML = `<p class='my-p' id='my-p'
+          >${roles[i].textContent} <b class='bold'>X </b></p>`;
+          document.querySelector(".clicked").appendChild(role);
+        });
+        document.querySelector(".clear").addEventListener("click", function () {
+          document.getElementById("clicked").classList.remove("active");
+          document.getElementById("clear").classList.add("active");
+          document.getElementById("clicked").innerHTML = " ";
+        });
+      }
+    }
+    // const levels = document.querySelectorAll(".role");
+    // for (let i = 0; i < data.length; i++) {
+    //   roles[i].addEventListener("click", function () {
+    //     document.getElementById("container").classList.add("active");
+    //     document.getElementById("clicked").classList.add("active");
+    //     document.getElementById("clear").classList.remove("active");
+
+    //     const role = document.createElement("div");
+    //     role.innerHTML = `<p class='my-p'
+    //       >${roles[i].textContent} <b>X </b></p>`;
+    //     document.querySelector(".clicked").appendChild(role);
+    //   });
+    //   document.querySelector(".clear").addEventListener("click", function () {
+    //     document.getElementById("clicked").classList.remove("active");
+    //     document.getElementById("clear").classList.add("active");
+    //     document.getElementById("clicked").innerHTML = "";
+    //   });
+    // }
+
+    btn.addEventListener("click", addNewCard());
+  </script>
+</html>
